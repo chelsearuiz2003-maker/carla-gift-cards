@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gift Card by Carla Ibarra</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6EFE2,#10201A);--ink:light-dark(#1F3B2D,#F6EFE2);--card:#1F3B2D;--gold:#D4B06A;--line:light-dark(#CBBFA8,#3E5A4A);--field:light-dark(#FFFFFF,#18302A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{max-width:760px;margin:0 auto;padding:24px 16px 48px;display:grid;gap:20px}
+h1{font:500 36px/1.05 'Cormorant Garamond',Georgia,serif;margin:0}
+.sub{margin:4px 0 0;opacity:.85}
+canvas{width:100%;height:auto;display:block;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+form{display:grid;gap:14px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+label{display:grid;gap:6px;font-weight:600;font-size:14px}
+input,textarea{font:16px/1.4 Inter,sans-serif;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);width:100%}
+textarea{resize:vertical;min-height:84px}
+input:focus,textarea:focus{outline:3px solid var(--gold);outline-offset:1px}
+.count{font-weight:400;font-size:13px;opacity:.75}
+.btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:600 16px Inter,sans-serif;min-height:48px;padding:0 22px;border-radius:999px;border:0;background:var(--card);color:#F6EFE2;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.note{font-size:14px;opacity:.85;margin:0}
+#msg{font-size:14px;margin:8px 0 0}
+#share{display:grid;gap:4px}#share[hidden],form[hidden]{display:none}
+</style>
+<main>
+<header>
+<h1>Your Christmas gift card</h1>
+<p class="sub" id="sub">Fill in the names and a message. Your card updates as you type.</p>
+</header>
+<canvas id="card" width="1400" height="800" role="img" aria-label="Christmas gift card preview"></canvas>
+<form id="f" autocomplete="off">
+<div class="row">
+<label for="to">To<input id="to" maxlength="30" placeholder="Who is it for?"></label>
+<label for="from">From<input id="from" maxlength="30" placeholder="Your name"></label>
+</div>
+<label for="note">Message <span class="count" id="cnt">0 / 120</span><textarea id="note" maxlength="120" placeholder="Merry Christmas! Enjoy some time to relax."></textarea></label>
+<div class="btns">
+<button type="button" id="make">Create my gift link</button>
+</div>
+</form>
+<section id="share" hidden>
+<p class="note">Your card is ready. Tap Send gift to text or email it, or copy the link.</p>
+<input id="link" readonly aria-label="Your gift card link">
+<div class="btns" style="margin-top:10px">
+<button type="button" id="send">Send gift</button>
+<button type="button" id="copy">Copy link</button>
+<button type="button" id="dl">Save picture</button>
+<button type="button" id="edit" style="background:transparent;color:var(--ink);border:1.5px solid var(--line)">Edit card</button>
+</div>
+<p id="msg" role="status"></p>
+</section>
+</main>
+<script>
+{
+const cv=document.getElementById('card'),x=cv.getContext('2d');
+const to=document.getElementById('to'),fr=document.getElementById('from'),nt=document.getElementById('note');
+const W=1400,H=800,G='#D4B06A',C='#F6EFE2',S='#E3D9C6';
+const sp=(v)=>{try{x.letterSpacing=v}catch(e){}};
+const holly=(cx,cy,s,flip)=>{x.save();x.translate(cx,cy);x.scale(flip?-s:s,flip?-s:s);
+ const leaf=(m)=>{x.save();x.scale(m,1);x.beginPath();x.moveTo(-28,16);x.bezierCurveTo(-22,8,-24,0,-18,-6);x.bezierCurveTo(-14,0,-6,0,-2,6);x.bezierCurveTo(-8,8,-10,16,-6,22);x.bezierCurveTo(-14,20,-20,22,-28,16);x.closePath();x.fillStyle='#2E5A41';x.fill();x.strokeStyle=G;x.lineWidth=1.4;x.stroke();x.restore()};
+ leaf(1);leaf(-1);x.fillStyle='#B3282D';[[-5,6],[5,6],[0,-2]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,5,0,7);x.fill()});x.restore()};
+const wrap=(t,maxW)=>{const w=t.split(/\s+/).filter(Boolean),L=[];let l='';for(const q of w){const s=l?l+' '+q:q;if(x.measureText(s).width>maxW&&l){L.push(l);l=q}else l=s}if(l)L.push(l);return L.slice(0,3)};
+const draw=()=>{
+ x.fillStyle='#1F3B2D';x.fillRect(0,0,W,H);
+ x.strokeStyle='rgba(212,176,106,.75)';x.lineWidth=3;x.beginPath();x.roundRect(32,32,W-64,H-64,24);x.stroke();
+ holly(130,110,2.4,false);holly(W-130,H-110,2.4,true);
+ x.textAlign='center';x.textBaseline='alphabetic';
+ sp('6px');x.fillStyle=G;x.font='600 26px Inter, sans-serif';x.fillText('BY CARLA IBARRA',W/2,112);sp('0px');
+ x.fillStyle=C;x.font='italic 500 52px "Cormorant Garamond", Georgia, serif';x.fillText('Merry Christmas',W/2,180);
+ x.font='500 128px "Cormorant Garamond", Georgia, serif';x.fillText('Gift Card',W/2,295);
+ x.fillStyle=G;x.font='600 46px "Cormorant Garamond", Georgia, serif';x.fillText('60 Minute Massage or Facial',W/2,360);
+ x.fillStyle='rgba(212,176,106,.6)';x.fillRect(W/2-60,392,120,2);
+ const t=to.value.trim(),f=fr.value.trim(),m=nt.value.trim();
+ x.fillStyle=C;x.font='500 36px Inter, sans-serif';
+ const tl='To: '+(t||'____________'),fl='From: '+(f||'____________');
+ x.textAlign='right';x.fillText(tl,W/2-40,460);x.textAlign='left';x.fillText(fl,W/2+40,460);x.textAlign='center';
+ x.font='italic 500 40px "Cormorant Garamond", Georgia, serif';x.fillStyle=S;
+ wrap(m||'Merry Christmas! Enjoy some time to relax.',1080).forEach((l,i)=>x.fillText(l,W/2,530+i*50));
+ x.fillStyle=S;x.font='500 26px Inter, sans-serif';x.fillText('Book your visit: (908) 296-5891  ·  In-home in Hamilton, NJ',W/2,H-78);
+ document.getElementById('cnt').textContent=nt.value.length+' / 120';
+};
+[to,fr,nt].forEach(e=>e.addEventListener('input',draw));
+draw();document.fonts&&document.fonts.ready.then(draw);
+const BASE=location.href.split('#')[0];
+const $=i=>document.getElementById(i),form=$('f'),share=$('share'),msg=$('msg'),h1=document.querySelector('h1'),sub=$('sub');
+const enc=o=>'c-'+Array.from(new TextEncoder().encode(JSON.stringify(o)),b=>b.toString(16).padStart(2,'0')).join('');
+const dec=h=>{try{if(!/^c-[0-9a-f]+$/.test(h))return null;const by=new Uint8Array(h.slice(2).match(/../g).map(q=>parseInt(q,16)));const o=JSON.parse(new TextDecoder().decode(by));return o&&typeof o==='object'?o:null}catch(e){return null}};
+const show=()=>{const o=dec(location.hash.slice(1));
+ if(o){to.value=String(o.t||'').slice(0,30);fr.value=String(o.f||'').slice(0,30);nt.value=String(o.m||'').slice(0,120);draw();
+  form.hidden=true;share.hidden=true;h1.textContent=to.value?'A gift for you, '+to.value:'A gift for you';
+  sub.textContent=(fr.value?fr.value+' sent you':'You have')+' a 60 minute massage or facial with Carla Ibarra. Call (908) 296-5891 to book your visit.';}
+ else{form.hidden=false;share.hidden=true;h1.textContent='Your Christmas gift card';sub.textContent='Fill in the names and a message. Your card updates as you type.'}};
+$('make').addEventListener('click',()=>{if(!to.value.trim()){msg.textContent='';to.focus();to.setCustomValidity('Add who the card is for');to.reportValidity();setTimeout(()=>to.setCustomValidity(''),2000);return}
+ const h=enc({t:to.value.trim(),f:fr.value.trim(),m:nt.value.trim()});$('link').value=BASE+'#'+h;
+ form.hidden=true;share.hidden=false;msg.textContent='';h1.textContent='Your card is ready';sub.textContent='This is what they will see when they open your link.'});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('link').value);msg.textContent='Link copied. Paste it in a text or email.'}catch(e){$('link').select();msg.textContent='Press and hold the link above to copy it.'}});
+const blob=()=>new Promise(r=>cv.toBlob(r,'image/png'));
+const fname=()=>'Gift card'+(to.value.trim()?' for '+to.value.trim().replace(/[^A-Za-z0-9 ]/g,''):'')+'.png';
+$('send').addEventListener('click',async()=>{const url=$('link').value,text='You have a gift from '+(fr.value.trim()||'me')+'! Open your gift card:';
+ try{const f=new File([await blob()],fname(),{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:text+' '+url});return}
+  if(navigator.share){await navigator.share({title:'Your gift card',text,url});return}
+ }catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(url);msg.textContent='Link copied. Paste it in a text or email.'}catch(e){$('link').select();msg.textContent='Press and hold the link above to copy it.'}});
+$('dl').addEventListener('click',async()=>{try{const u=URL.createObjectURL(await blob()),a=document.createElement('a');a.href=u;a.download=fname();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);msg.textContent='Picture saved.'}catch(e){msg.textContent='Could not save the picture.'}});
+$('edit').addEventListener('click',()=>{form.hidden=false;share.hidden=true;h1.textContent='Your Christmas gift card';sub.textContent='Fill in the names and a message. Your card updates as you type.'});
+addEventListener('hashchange',show);show();
+}
+</script>
+</body>
+</html>
