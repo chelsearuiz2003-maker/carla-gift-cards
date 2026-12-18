@@ -44,6 +44,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <label for="to">To<input id="to" maxlength="30" placeholder="Who is it for?"></label>
 <label for="from">From<input id="from" maxlength="30" placeholder="Your name"></label>
 </div>
+<label for="num">Card number <span class="count">from your receipt</span><input id="num" maxlength="12" placeholder="GC-001"></label>
 <label for="note">Message <span class="count" id="cnt">0 / 120</span><textarea id="note" maxlength="120" placeholder="Merry Christmas! Enjoy some time to relax."></textarea></label>
 <div class="btns">
 <button type="button" id="make">Create my gift link</button>
@@ -64,7 +65,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <script>
 {
 const cv=document.getElementById('card'),x=cv.getContext('2d');
-const to=document.getElementById('to'),fr=document.getElementById('from'),nt=document.getElementById('note');
+const nm=document.getElementById('num'),to=document.getElementById('to'),fr=document.getElementById('from'),nt=document.getElementById('note');
 const W=1400,H=800,G='#D4B06A',C='#F6EFE2',S='#E3D9C6';
 const sp=(v)=>{try{x.letterSpacing=v}catch(e){}};
 const holly=(cx,cy,s,flip)=>{x.save();x.translate(cx,cy);x.scale(flip?-s:s,flip?-s:s);
@@ -87,22 +88,23 @@ const draw=()=>{
  x.textAlign='right';x.fillText(tl,W/2-40,460);x.textAlign='left';x.fillText(fl,W/2+40,460);x.textAlign='center';
  x.font='italic 500 40px "Cormorant Garamond", Georgia, serif';x.fillStyle=S;
  wrap(m||'Merry Christmas! Enjoy some time to relax.',1080).forEach((l,i)=>x.fillText(l,W/2,530+i*50));
+ const n=nm.value.trim();if(n){x.fillStyle=G;x.font='600 24px Inter, sans-serif';x.fillText('Card no. '+n,W/2,H-122)}
  x.fillStyle=S;x.font='500 26px Inter, sans-serif';x.fillText('Book your visit: (908) 296-5891  ·  In-home in Hamilton, NJ',W/2,H-78);
  document.getElementById('cnt').textContent=nt.value.length+' / 120';
 };
-[to,fr,nt].forEach(e=>e.addEventListener('input',draw));
+[to,fr,nt,nm].forEach(e=>e.addEventListener('input',draw));
 draw();document.fonts&&document.fonts.ready.then(draw);
 const BASE=location.href.split('#')[0];
 const $=i=>document.getElementById(i),form=$('f'),share=$('share'),msg=$('msg'),h1=document.querySelector('h1'),sub=$('sub');
 const enc=o=>'c-'+Array.from(new TextEncoder().encode(JSON.stringify(o)),b=>b.toString(16).padStart(2,'0')).join('');
 const dec=h=>{try{if(!/^c-[0-9a-f]+$/.test(h))return null;const by=new Uint8Array(h.slice(2).match(/../g).map(q=>parseInt(q,16)));const o=JSON.parse(new TextDecoder().decode(by));return o&&typeof o==='object'?o:null}catch(e){return null}};
 const show=()=>{const o=dec(location.hash.slice(1));
- if(o){to.value=String(o.t||'').slice(0,30);fr.value=String(o.f||'').slice(0,30);nt.value=String(o.m||'').slice(0,120);draw();
+ if(o){to.value=String(o.t||'').slice(0,30);fr.value=String(o.f||'').slice(0,30);nt.value=String(o.m||'').slice(0,120);nm.value=String(o.n||'').slice(0,12);draw();
   form.hidden=true;share.hidden=true;h1.textContent=to.value?'A gift for you, '+to.value:'A gift for you';
-  sub.textContent=(fr.value?fr.value+' sent you':'You have')+' a 60 minute massage or facial with Carla Ibarra. Call (908) 296-5891 to book your visit.';}
+  sub.textContent=(fr.value?fr.value+' sent you':'You have')+' a 60 minute massage or facial with Carla Ibarra. Call (908) 296-5891 to book your visit'+(nm.value?' and give card number '+nm.value+'.':'.');}
  else{form.hidden=false;share.hidden=true;h1.textContent='Your Christmas gift card';sub.textContent='Fill in the names and a message. Your card updates as you type.'}};
 $('make').addEventListener('click',()=>{if(!to.value.trim()){msg.textContent='';to.focus();to.setCustomValidity('Add who the card is for');to.reportValidity();setTimeout(()=>to.setCustomValidity(''),2000);return}
- const h=enc({t:to.value.trim(),f:fr.value.trim(),m:nt.value.trim()});$('link').value=BASE+'#'+h;
+ const h=enc({t:to.value.trim(),f:fr.value.trim(),m:nt.value.trim(),n:nm.value.trim()});$('link').value=BASE+'#'+h;
  form.hidden=true;share.hidden=false;msg.textContent='';h1.textContent='Your card is ready';sub.textContent='This is what they will see when they open your link.'});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('link').value);msg.textContent='Link copied. Paste it in a text or email.'}catch(e){$('link').select();msg.textContent='Press and hold the link above to copy it.'}});
 const blob=()=>new Promise(r=>cv.toBlob(r,'image/png'));
